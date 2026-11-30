@@ -46,7 +46,13 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shot=") or a == "--solo":
 			skip_menu = true
-	if skip_menu:
+	var net_role := WebSelfTest.requested_role()   # Browser-Selbsttest (?nettest=host|join)
+	if net_role != "":
+		menu.visible = false
+		var st := WebSelfTest.new()
+		add_child(st)
+		st.start(net_role)
+	elif skip_menu:
 		_new_game()
 	else:
 		_set_game_visible(false)
