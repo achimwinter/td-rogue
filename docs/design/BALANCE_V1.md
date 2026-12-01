@@ -102,3 +102,17 @@ Hinweis: `--set` kann nur skalare Pfade setzen (`wave.x`, `base_hp`, `area.radiu
 | S3 | Level-up-Parität (Ablation wie im Report, Prioritätenliste je 1 Option zuerst): `--levelup=gold_per_sec,dmg_single,dmg_area,exp_per_sec` und `--levelup=exp_per_sec,...` usw. mit rules.json-Varianten: (a) gold 3 / exp 2 / dmg 200, (b) gold 6 / exp 4 / dmg 200, (c) gold 4 / exp 3 / dmg 150 | Gewünscht: alle vier Prioritäten innerhalb ~3 Wellen |
 | S4 | Frühspiel: Anteil Läufe, die vor Welle 8 enden, 40 Seeds (`--seeds=40`), balanced + towers_first | Basis; Vergleich `--set=start_gold=50,wave.first_tick=200,wave.enemies_base=5,base_hp=25` (Altwerte) |
 | S5 | Druckphase: `first_leak` bis Game Over | `--set=base_hp=30` gegen `=80` |
+
+## Messung (Auftraggeber, nach Merge mit main inkl. #37/#39; Bot-Runner, 8 Seeds 1000-1007, Limit 60 Min)
+| Strategie | Welle med | min/max | Dauer med | Level | Gebäude |
+|---|---|---|---|---|---|
+| random | 65 | 57/67 | 33 Min | 35 | 118 |
+| area_heavy | 62 | 52/65 | 31 Min | 28 | 60 |
+| balanced | 61 | 55/62 | 31 Min | 30 | 119 |
+| eco_then_defense | 61 | 52/63 | 30 Min | 31 | 112 |
+| upgrade_heavy | 55 | 10/56 | 28 Min | 16 | 49 |
+| towers_first | 52 | 10/53 | 26 Min | 16 | 53 |
+| economy_first | 48 | 42/49 | 24 Min | 34 | 112 |
+Vorher (Report): balanced 44,5 (22 Min), economy_first 27.
+
+**Bewertung:** Run-Länge im Ziel (Median 24-33 Min, vorher 14-22). `economy_first` ist keine Falle mehr (48 statt 27, Eco kommt spät aber stark). Flächenturm ist konkurrenzfähig (62). **Offen:** (1) `towers_first`/`upgrade_heavy` haben je einen Seed mit Frühverlust (Welle 10) -> Frühspiel noch nicht robust bzw. Bot spart auf Unbezahlbares (S4). (2) `random` ist der beste Bot -> die Bots platzieren schlecht/gleichförmig oder die Entscheidungen zählen immer noch zu wenig; vor weiterem Balancing den Bot verbessern (qa-engineer). (3) Sim-Vorschläge S1 (Rundung Schadensbonus), S2 (Eco-Level-ups skalieren), S3 (Mindest-Straßenlänge) stehen aus; PO-Fragen zu Kill-Gold und Basis-HP 50 offen.
