@@ -70,8 +70,7 @@ static func apply(key: String) -> void:
 		"locale":
 			TranslationServer.set_locale(v)
 		"ui_scale":
-			if loop != null and loop.root != null:
-				loop.root.content_scale_factor = v
+			refresh_scale()
 		"fullscreen":
 			if loop != null and loop.root != null and DisplayServer.get_name() != "headless":
 				loop.root.mode = Window.MODE_FULLSCREEN if v else Window.MODE_WINDOWED
@@ -94,3 +93,19 @@ static func _forward(loop: SceneTree, key: String, v) -> void:
 
 static func is_supported_locale(l: String) -> bool:
 	return LOCALES.has(l)
+
+## Zusatzfaktor fuer kleine Fenster (Handy/Hochformat): hohes Ziel = Bedienelemente bleiben >= ca. 44 px gross.
+## `win` = Fenstergroesse in Pixeln; Basisgroesse 1280x720 (project.godot, canvas_items/expand).
+static func auto_scale(win: Vector2) -> float:
+	if win.x <= 0.0 or win.y <= 0.0:
+		return 1.0
+	var s := minf(win.x / 1280.0, win.y / 720.0)
+	return clampf(0.8 / s, 1.0, 2.5)
+
+static func refresh_scale() -> void:
+	var loop := Engine.get_main_loop() as SceneTree
+	if loop == null or loop.root == null:
+		return
+	var f := float(get_value("ui_scale")) * auto_scale(Vector2(loop.root.size))
+	if not is_equal_approx(loop.root.content_scale_factor, f):
+		loop.root.content_scale_factor = f
