@@ -1,21 +1,13 @@
 class_name UiPrefs
 extends RefCounted
-## Persistente Spieler-Einstellungen der UI (Sprache, Skalierung, Lautstaerke, Tutorial-Status)
+## Persistente Spieler-Einstellungen der UI (Sprache, Skalierung, Vollbild, Tutorial-Status)
 ## in `user://ui_prefs.cfg` (im Web: IndexedDB). Enthaelt keine Sim-Daten.
-##
-## Audio-/Effekt-Schluessel (volume_master/music/sfx, reduce_effects, screen_shake) heissen wie im
-## technical-artist-Backend: existiert ein Autoload "Settings", bekommt es die Werte per
-## `set_value(key, v)` bzw. als Property gespiegelt; sonst wirkt nur die Master-Lautstaerke direkt.
+## Audio-/Effekt-Einstellungen (Lautstaerke, reduce_effects, screen_shake) liegen im Autoload `Settings`.
 
 const DEFAULTS := {
 	"locale": "de",
 	"ui_scale": 1.0,
 	"fullscreen": false,
-	"volume_master": 0.8,
-	"volume_music": 0.7,
-	"volume_sfx": 0.8,
-	"reduce_effects": false,
-	"screen_shake": true,
 	"tutorial_done": false,
 }
 const LOCALES := ["de", "en"]
@@ -74,22 +66,6 @@ static func apply(key: String) -> void:
 		"fullscreen":
 			if loop != null and loop.root != null and DisplayServer.get_name() != "headless":
 				loop.root.mode = Window.MODE_FULLSCREEN if v else Window.MODE_WINDOWED
-		"volume_master":
-			AudioServer.set_bus_volume_db(0, linear_to_db(maxf(float(v), 0.0001)))
-	_forward(loop, key, v)
-
-## Spiegelt den Wert in ein vorhandenes Settings-Autoload (technical-artist), falls es existiert.
-static func _forward(loop: SceneTree, key: String, v) -> void:
-	var audio_key := key.begins_with("volume_") or key == "reduce_effects" or key == "screen_shake"
-	if loop == null or loop.root == null or not audio_key:
-		return
-	var s := loop.root.get_node_or_null("Settings")
-	if s == null:
-		return
-	if s.has_method("set_value"):
-		s.call("set_value", key, v)
-	elif key in s:
-		s.set(key, v)
 
 static func is_supported_locale(l: String) -> bool:
 	return LOCALES.has(l)
