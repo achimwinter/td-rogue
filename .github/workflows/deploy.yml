@@ -29,11 +29,7 @@ jobs:
           cp -r /root/.local/share/godot/export_templates "$HOME/.local/share/godot/"
           ls "$HOME/.local/share/godot/export_templates"/*
       - name: Web-Export
-        run: |
-          mkdir -p build
-          cd game
-          godot --headless --import || true
-          godot --headless --export-release "Web" ../build/index.html
+        run: ./tools/web/build.sh release
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

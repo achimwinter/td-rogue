@@ -26,8 +26,5 @@ jobs:
           else
             echo "Noch keine Tests vorhanden (wird ab M1 Pflicht)."
           fi
-      - name: Web-Export Smoke
-        run: |
-          mkdir -p build
-          cd game && godot --headless --export-release "Web" ../build/index.html
-          test -s ../build/index.pck
+      - name: Web-Export Smoke (Build-ID, Shell, OG-Bild)
+        run: ./tools/web/build.sh release
